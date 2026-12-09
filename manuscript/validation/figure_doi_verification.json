@@ -1,0 +1,57 @@
+{
+  "review_date": "2026-12-09",
+  "document_sha256": "22a3449d0c34ff8bd4055b9eeb5e5c6c8d1220a8cf30cdf8c3a5b54f073131cb",
+  "method": "Literal Figure 7 DOI labels and paper-reported claim paths were checked against publisher metadata and abstracts.",
+  "all_literal_figure_dois": [
+    {
+      "figure": "Figure 7",
+      "row": "top",
+      "doi": "10.1002/adfm.202104251",
+      "status": "confirmed",
+      "title": "Combined Bulk and Surface Passivation in Dimensionally Engineered 2D-3D Perovskite Films via Chlorine Diffusion",
+      "first_author": "Md Arafat Mahmud",
+      "journal": "Advanced Functional Materials",
+      "volume": "31",
+      "issue": "46",
+      "article": "2104251",
+      "year": 2021,
+      "first_online_date": "2021-08-11",
+      "displayed_path": "2D-3D perovskite film -> inhibits Cl evaporation -> effective bulk passivation",
+      "claim_check": "Publisher abstract reports inhibited annealing-induced Cl evaporation in 2D-3D films relative to pristine 3D perovskite and resulting bulk defect passivation. DOI and claim correspondence both confirmed.",
+      "primary_source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202104251",
+      "secondary_source_url": "https://researchportalplus.anu.edu.au/en/publications/combined-bulk-and-surface-passivation-in-dimensionally-engineered/"
+    },
+    {
+      "figure": "Figure 7",
+      "rows": [
+        "middle",
+        "bottom"
+      ],
+      "doi": "10.1002/adfm.202107650",
+      "status": "confirmed",
+      "title": "Sn-Pb Mixed Perovskites with Fullerene-Derivative Interlayers for Efficient Four-Terminal All-Perovskite Tandem Solar Cells",
+      "first_author": "Hang Hu",
+      "journal": "Advanced Functional Materials",
+      "volume": "32",
+      "issue": "12",
+      "article": "2107650",
+      "year": 2022,
+      "first_online_date": "2021-12-01",
+      "displayed_paths": [
+        "Higher band offset + lower trap density -> reduces non-radiative recombination -> lower voltage deficit (0.43 V)",
+        "IPH interlayer -> enhances charge extraction -> higher short-circuit current density"
+      ],
+      "claim_check": "Publisher abstract describes higher conduction-band offset and reduced interface trap density with IPH, linked to reduced nonradiative recombination and 0.43 V voltage deficit. It also links IPH-assisted charge extraction to enhanced short-circuit current density. Both plotted paths match.",
+      "primary_source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202107650",
+      "full_text_mirror_url": "https://d-nb.info/1246850516/34",
+      "year_note": "The DOI includes 2021 and the paper was first online in December 2021; the journal issue is 2022. This is normal and does not make the DOI incorrect."
+    }
+  ],
+  "other_figure_checks": {
+    "Figures 1-3, 5-6": "No literal article DOI displayed. Publication/DOI group terminology in plot labels is descriptive, not a citation.",
+    "Figure 4a": "Paper boxes contain P1-P5 only, not DOI strings; caption directs readers to Table S14 for source identities.",
+    "Figure 4b": "No literal article DOI displayed."
+  },
+  "conclusion": "The literal DOI labels in the submitted manuscript are correct and attached to the correct paper-reported paths. No DOI edit is required.",
+  "document_role": "December 2026 manuscript"
+}

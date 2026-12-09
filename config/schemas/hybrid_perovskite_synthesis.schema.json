@@ -1,0 +1,846 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://literatureagent.local/schemas/hybrid-perovskite-synthesis/1.0.0",
+  "title": "LiteratureAgent hybrid-perovskite synthesis samples",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "mode": {
+      "const": "hybrid_perovskite_synthesis"
+    },
+    "publication": {
+      "type": "object",
+      "properties": {
+        "doi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "doi"
+      ],
+      "additionalProperties": false
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "main_text",
+              "supplementary"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retrieval_status": {
+            "enum": [
+              "retrieved",
+              "not_retrieved",
+              "failed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "retrieval_status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sample"
+      }
+    },
+    "annotation_status": {
+      "enum": [
+        "model_generated_unverified",
+        "model_assisted_unverified"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "mode",
+    "publication",
+    "documents",
+    "samples",
+    "annotation_status"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "fact": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "reported",
+            "derived",
+            "inferred",
+            "ambiguous",
+            "missing"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "derivation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "status",
+        "confidence",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_response_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_identity_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "route": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "enum": [
+                "solution_processed_thin_film",
+                "film_from_redissolved_crystals",
+                "sequential_deposition",
+                "single_crystal",
+                "powder_bulk",
+                "nanocrystal",
+                "mechanochemical",
+                "vapor_deposition",
+                "sol_gel",
+                "hydrothermal",
+                "precipitation",
+                "computational_only",
+                "other",
+                "unknown"
+              ]
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "enum": [
+                "reported",
+                "derived",
+                "inferred",
+                "ambiguous",
+                "missing"
+              ]
+            },
+            "confidence": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "derivation": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "status",
+            "confidence",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "material": {
+          "type": "object",
+          "properties": {
+            "composition": {
+              "$ref": "#/$defs/fact"
+            },
+            "observed_composition": {
+              "$ref": "#/$defs/fact"
+            },
+            "dimensionality": {
+              "$ref": "#/$defs/fact"
+            },
+            "nominal_layer_number": {
+              "$ref": "#/$defs/fact"
+            },
+            "observed_layer_number": {
+              "$ref": "#/$defs/fact"
+            },
+            "family": {
+              "$ref": "#/$defs/fact"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "spacers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "registry_id": {
+                "$ref": "#/$defs/fact"
+              },
+              "name": {
+                "$ref": "#/$defs/fact"
+              },
+              "smiles": {
+                "$ref": "#/$defs/fact"
+              },
+              "inchi": {
+                "$ref": "#/$defs/fact"
+              },
+              "inchikey": {
+                "$ref": "#/$defs/fact"
+              },
+              "protonation_state": {
+                "$ref": "#/$defs/fact"
+              },
+              "formal_charge": {
+                "$ref": "#/$defs/fact"
+              },
+              "mixing_ratio": {
+                "$ref": "#/$defs/fact"
+              },
+              "salt": {
+                "$ref": "#/$defs/fact"
+              },
+              "isomer": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "precursors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/fact"
+              },
+              "formula": {
+                "$ref": "#/$defs/fact"
+              },
+              "amount": {
+                "$ref": "#/$defs/fact"
+              },
+              "mass": {
+                "$ref": "#/$defs/fact"
+              },
+              "volume": {
+                "$ref": "#/$defs/fact"
+              },
+              "concentration": {
+                "$ref": "#/$defs/fact"
+              },
+              "stoichiometry": {
+                "$ref": "#/$defs/fact"
+              },
+              "purity": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "solvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/fact"
+              },
+              "volume": {
+                "$ref": "#/$defs/fact"
+              },
+              "ratio": {
+                "$ref": "#/$defs/fact"
+              },
+              "role": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/fact"
+              },
+              "amount": {
+                "$ref": "#/$defs/fact"
+              },
+              "concentration": {
+                "$ref": "#/$defs/fact"
+              },
+              "role": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "operation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sequence": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "kind": {
+                "enum": [
+                  "mixing",
+                  "aging",
+                  "deposition",
+                  "annealing",
+                  "post_processing",
+                  "crystallization",
+                  "precipitation",
+                  "washing",
+                  "drying",
+                  "other"
+                ]
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/fact"
+                }
+              }
+            },
+            "required": [
+              "operation_id",
+              "sequence",
+              "kind",
+              "parameters"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "target_phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "observed_phases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "phase_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "identity": {
+                "$ref": "#/$defs/fact"
+              },
+              "composition": {
+                "$ref": "#/$defs/fact"
+              },
+              "layer_number": {
+                "$ref": "#/$defs/fact"
+              },
+              "phase_fraction": {
+                "$ref": "#/$defs/fact"
+              },
+              "characterization": {
+                "$ref": "#/$defs/fact"
+              },
+              "purity": {
+                "$ref": "#/$defs/fact"
+              },
+              "role": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [
+              "phase_id",
+              "identity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "structure": {
+          "type": "object",
+          "properties": {
+            "phase_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "cif_reference": {
+              "$ref": "#/$defs/fact"
+            },
+            "cif_url": {
+              "$ref": "#/$defs/fact"
+            },
+            "space_group": {
+              "$ref": "#/$defs/fact"
+            },
+            "lattice_a": {
+              "$ref": "#/$defs/fact"
+            },
+            "lattice_b": {
+              "$ref": "#/$defs/fact"
+            },
+            "lattice_c": {
+              "$ref": "#/$defs/fact"
+            },
+            "alpha": {
+              "$ref": "#/$defs/fact"
+            },
+            "beta": {
+              "$ref": "#/$defs/fact"
+            },
+            "gamma": {
+              "$ref": "#/$defs/fact"
+            },
+            "interlayer_spacing": {
+              "$ref": "#/$defs/fact"
+            },
+            "octahedral_tilt": {
+              "$ref": "#/$defs/fact"
+            },
+            "bond_lengths": {
+              "$ref": "#/$defs/fact"
+            },
+            "bond_angles": {
+              "$ref": "#/$defs/fact"
+            },
+            "distortions": {
+              "$ref": "#/$defs/fact"
+            },
+            "orientation": {
+              "$ref": "#/$defs/fact"
+            },
+            "measurement_conditions": {
+              "$ref": "#/$defs/fact"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "phase_structures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "phase_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "cif_reference": {
+                "$ref": "#/$defs/fact"
+              },
+              "cif_url": {
+                "$ref": "#/$defs/fact"
+              },
+              "space_group": {
+                "$ref": "#/$defs/fact"
+              },
+              "lattice_a": {
+                "$ref": "#/$defs/fact"
+              },
+              "lattice_b": {
+                "$ref": "#/$defs/fact"
+              },
+              "lattice_c": {
+                "$ref": "#/$defs/fact"
+              },
+              "alpha": {
+                "$ref": "#/$defs/fact"
+              },
+              "beta": {
+                "$ref": "#/$defs/fact"
+              },
+              "gamma": {
+                "$ref": "#/$defs/fact"
+              },
+              "interlayer_spacing": {
+                "$ref": "#/$defs/fact"
+              },
+              "octahedral_tilt": {
+                "$ref": "#/$defs/fact"
+              },
+              "bond_lengths": {
+                "$ref": "#/$defs/fact"
+              },
+              "bond_angles": {
+                "$ref": "#/$defs/fact"
+              },
+              "distortions": {
+                "$ref": "#/$defs/fact"
+              },
+              "orientation": {
+                "$ref": "#/$defs/fact"
+              },
+              "measurement_conditions": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [
+              "phase_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "optical_measurements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "measurement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "bandgap",
+                  "pl_peak",
+                  "plqy",
+                  "absorption_peak",
+                  "absorption",
+                  "fwhm",
+                  "exciton_binding_energy"
+                ]
+              },
+              "value": {
+                "$ref": "#/$defs/fact"
+              },
+              "conditions": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/fact"
+                }
+              },
+              "phase_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "operation_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "measurement_id",
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "properties": {
+            "classification": {
+              "enum": [
+                "successful_synthesis",
+                "documented_unsuccessful_synthesis",
+                "competing_phase_formation",
+                "mixed_phases",
+                "ambiguous",
+                "missing_experimental_evidence"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "explanation": {
+              "$ref": "#/$defs/fact"
+            }
+          },
+          "required": [
+            "classification",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "computational_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "structure_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "match_status": {
+                "enum": [
+                  "candidate",
+                  "confirmed",
+                  "rejected"
+                ]
+              },
+              "comparison_basis": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "composition",
+                    "protonation",
+                    "layer_number",
+                    "crystal_structure"
+                  ]
+                }
+              },
+              "cif_reference": {
+                "$ref": "#/$defs/fact"
+              },
+              "poscar_reference": {
+                "$ref": "#/$defs/fact"
+              },
+              "method": {
+                "$ref": "#/$defs/fact"
+              },
+              "calculated_bandgap": {
+                "$ref": "#/$defs/fact"
+              },
+              "formation_energy": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [
+              "structure_id",
+              "source",
+              "match_status",
+              "comparison_basis",
+              "evidence_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "document_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 8
+              },
+              "locator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "page": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "evidence_id",
+              "document_id",
+              "quote"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "review_status": {
+          "const": "needs_review"
+        }
+      },
+      "required": [
+        "sample_id",
+        "sample_label",
+        "route",
+        "material",
+        "operations",
+        "outcome",
+        "evidence"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

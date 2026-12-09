@@ -9,14 +9,14 @@
   "portable_paths_only": true,
   "style": {
     "standalone_dimensions_mm": {
-      "width": 180,
-      "height": 78
+      "width": 114.3,
+      "height": 104.14
     },
     "font_family": "Times New Roman",
     "font_sizes_pt": {
-      "tick_and_category": 8,
-      "legend": 8,
-      "axis_label": 9,
+      "tick_and_category": 11,
+      "legend": 11,
+      "axis_label": 12,
       "title": 9
     },
     "background": "white",
@@ -48,7 +48,8 @@
       "pale": "#F4F6F8",
       "ink": "#202124",
       "white": "#FFFFFF"
-    }
+    },
+    "grid_lines": false
   },
   "output_filenames": [
     "figs4b_normalization_sensitivity.opju",
@@ -99,5 +100,6 @@
   "expected_plotted_counts": {
     "scenarios": 9,
     "point_estimates": 18
-  }
+  },
+  "portable_python_command": "python manuscript/scripts/plot_normalized_stability.py"
 }

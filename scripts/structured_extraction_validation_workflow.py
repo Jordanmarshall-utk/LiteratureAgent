@@ -136,7 +136,7 @@ def reorder_by_record(frame: pd.DataFrame, order: list[str]) -> pd.DataFrame:
 
 def instruction_table() -> pd.DataFrame:
     instructions = [
-        "Work independently and do not consult the other reviewer or the system integration status.",
+        "Work independently and do not consult the other evaluator or the system integration status.",
         "Open the DOI landing page and use the full paper plus supplementary information when available.",
         "Confirm DOI and sample/device identity before scoring fields.",
         "Score every core field, including blank extracted values, so omissions are measured.",
@@ -308,7 +308,7 @@ def build_blinded(master: Path, out_dir: Path) -> dict[str, object]:
     ]
     base_record = ["validation_record_id", "Ref_DOI_number", "Ref_internal_sample_id"]
 
-    reviewer_core = core[base_core].copy()
+    evaluator_core = core[base_core].copy()
     for column in (
         "present_in_source_yes_no",
         "gold_value",
@@ -316,11 +316,11 @@ def build_blinded(master: Path, out_dir: Path) -> dict[str, object]:
         "evidence_supports_value_yes_no_partial",
         "notes",
     ):
-        reviewer_core[column] = ""
-    reviewer_populated = populated[base_populated].copy()
+        evaluator_core[column] = ""
+    evaluator_populated = populated[base_populated].copy()
     for column in ("correct_yes_no_partial", "supported_yes_no_partial", "notes"):
-        reviewer_populated[column] = ""
-    reviewer_record = record[base_record].copy()
+        evaluator_populated[column] = ""
+    evaluator_record = record[base_record].copy()
     for column in (
         "source_recovered_yes_no",
         "sample_identity_correct_yes_no",
@@ -330,21 +330,21 @@ def build_blinded(master: Path, out_dir: Path) -> dict[str, object]:
         "recommended_audit_status",
         "notes",
     ):
-        reviewer_record[column] = ""
+        evaluator_record[column] = ""
 
     files: dict[str, str] = {}
-    seeds = {"reviewer_1": 1401, "reviewer_2": 2401}
+    seeds = {"evaluator_1": 1401, "evaluator_2": 2401}
     record_ids = safe_manifest["validation_record_id"].astype(str).tolist()
-    for reviewer, seed in seeds.items():
+    for evaluator, seed in seeds.items():
         rng = np.random.default_rng(seed)
         order = record_ids.copy()
         rng.shuffle(order)
         tables = {
             "instructions": instruction_table(),
             "sample_manifest": reorder_by_record(safe_manifest, order),
-            "core_field_review": reorder_by_record(reviewer_core, order),
-            "populated_field_review": reorder_by_record(reviewer_populated, order),
-            "record_review": reorder_by_record(reviewer_record, order),
+            "core_field_review": reorder_by_record(evaluator_core, order),
+            "populated_field_review": reorder_by_record(evaluator_populated, order),
+            "record_review": reorder_by_record(evaluator_record, order),
             "evidence_lookup": reorder_by_record(
                 evidence[
                     [
@@ -361,9 +361,9 @@ def build_blinded(master: Path, out_dir: Path) -> dict[str, object]:
             "numeric_tolerances": tolerance_table(),
             "decision_rules": rules[["status", "operational_rule"]],
         }
-        path = out_dir / f"structured_extraction_{reviewer}_blinded.xlsx"
+        path = out_dir / f"structured_extraction_{evaluator}_blinded.xlsx"
         write_tables(path, tables, input_prefixes=("present_", "gold_", "extracted_", "evidence_", "correct_", "supported_", "source_", "sample_", "complete_", "recommended_", "notes"))
-        files[reviewer] = str(path)
+        files[evaluator] = str(path)
 
     protocol = out_dir / "ANNOTATION_PROTOCOL.md"
     protocol.write_text(
@@ -375,7 +375,7 @@ def build_blinded(master: Path, out_dir: Path) -> dict[str, object]:
 - 20 accepted PCE, 10 accepted stability, 15 sparse, 10 rejected, and 5 general accepted records in the hidden system key.
 - At most two sampled records per DOI.
 - 1,800 core-field decisions and 906 additional populated-field decisions.
-- Both reviewers assess every record independently; the system status and sampling stratum are omitted from reviewer files.
+- Both evaluators assess every record independently; the system status and sampling stratum are omitted from evaluator files.
 
 ## Review order
 
@@ -397,11 +397,11 @@ Evidence support is scored only for populated values. `yes` requires direct supp
 
 ## Numeric and categorical rules
 
-Numeric comparisons use the frozen `numeric_tolerances` sheet after canonical-unit conversion. Categorical values use normalized exact matching with documented synonym normalization. The adjudicated reviewer decision remains authoritative when a source uses a representation not handled by automated parsing.
+Numeric comparisons use the frozen `numeric_tolerances` sheet after canonical-unit conversion. Categorical values use normalized exact matching with documented synonym normalization. The adjudicated evaluator decision remains authoritative when a source uses a representation not handled by automated parsing.
 
 ## Blinding
 
-Reviewers must not inspect the master workbook, integration audit, or one another's decisions. The adjudicator sees both reviews but not the hidden system status. System audit agreement is calculated only after gold labels are frozen.
+Evaluators must not inspect the master workbook, integration audit, or one another's decisions. The adjudicator sees both reviews but not the hidden system status. System audit agreement is calculated only after gold labels are frozen.
 """,
         encoding="utf-8",
     )
@@ -439,9 +439,9 @@ Primary manuscript outcomes:
 - numeric tolerance agreement and categorical macro-F1;
 - sample-linking and complete-row accuracy;
 - audit-decision agreement;
-- reviewer percent agreement and Cohen kappa.
+- evaluator percent agreement and Cohen kappa.
 
-Do not replace the manuscript's pending-result marker manually or report accuracy from incomplete reviewer files.
+Do not replace the manuscript's pending-result marker manually or report accuracy from incomplete evaluator files.
 """,
         encoding="utf-8",
     )
@@ -449,11 +449,11 @@ Do not replace the manuscript's pending-result marker manually or report accurac
         "status": "awaiting_two_blinded_reviews",
         "master_workbook": str(master),
         "master_sha256": sha256(master),
-        "reviewer_files": files,
-        "reviewer_order_seeds": seeds,
+        "evaluator_files": files,
+        "evaluator_order_seeds": seeds,
         "records": int(len(safe_manifest)),
-        "core_field_decisions_per_reviewer": int(len(reviewer_core)),
-        "populated_field_decisions_per_reviewer": int(len(reviewer_populated)),
+        "core_field_decisions_per_evaluator": int(len(evaluator_core)),
+        "populated_field_decisions_per_evaluator": int(len(evaluator_populated)),
         "blinding": "integration status and validation stratum removed",
     }
     (out_dir / "blinded_validation_manifest.json").write_text(
@@ -462,7 +462,7 @@ Do not replace the manuscript's pending-result marker manually or report accurac
     return output_manifest
 
 
-def validate_reviewer_values(frame: pd.DataFrame, columns: dict[str, set[str]], sheet: str) -> list[str]:
+def validate_evaluator_values(frame: pd.DataFrame, columns: dict[str, set[str]], sheet: str) -> list[str]:
     errors: list[str] = []
     for column, allowed in columns.items():
         if column not in frame.columns:
@@ -475,36 +475,36 @@ def validate_reviewer_values(frame: pd.DataFrame, columns: dict[str, set[str]], 
     return errors
 
 
-def merge_reviews(reviewer_1: Path, reviewer_2: Path, out_path: Path) -> dict[str, object]:
+def merge_reviews(evaluator_1: Path, evaluator_2: Path, out_path: Path) -> dict[str, object]:
     sheets = ["core_field_review", "populated_field_review", "record_review"]
-    r1 = {sheet: read_sheet(reviewer_1, sheet) for sheet in sheets}
-    r2 = {sheet: read_sheet(reviewer_2, sheet) for sheet in sheets}
+    r1 = {sheet: read_sheet(evaluator_1, sheet) for sheet in sheets}
+    r2 = {sheet: read_sheet(evaluator_2, sheet) for sheet in sheets}
     errors: list[str] = []
-    errors += validate_reviewer_values(
+    errors += validate_evaluator_values(
         r1["core_field_review"],
         {
             "present_in_source_yes_no": YES_NO,
             "extracted_value_correct_yes_no_partial": YES_NO_PARTIAL,
             "evidence_supports_value_yes_no_partial": YES_NO_PARTIAL,
         },
-        "reviewer_1.core_field_review",
+        "evaluator_1.core_field_review",
     )
-    errors += validate_reviewer_values(
+    errors += validate_evaluator_values(
         r2["core_field_review"],
         {
             "present_in_source_yes_no": YES_NO,
             "extracted_value_correct_yes_no_partial": YES_NO_PARTIAL,
             "evidence_supports_value_yes_no_partial": YES_NO_PARTIAL,
         },
-        "reviewer_2.core_field_review",
+        "evaluator_2.core_field_review",
     )
-    for reviewer_name, frames in (("reviewer_1", r1), ("reviewer_2", r2)):
-        errors += validate_reviewer_values(
+    for evaluator_name, frames in (("evaluator_1", r1), ("evaluator_2", r2)):
+        errors += validate_evaluator_values(
             frames["populated_field_review"],
             {"correct_yes_no_partial": YES_NO_PARTIAL, "supported_yes_no_partial": YES_NO_PARTIAL},
-            f"{reviewer_name}.populated_field_review",
+            f"{evaluator_name}.populated_field_review",
         )
-        errors += validate_reviewer_values(
+        errors += validate_evaluator_values(
             frames["record_review"],
             {
                 "source_recovered_yes_no": YES_NO,
@@ -514,10 +514,10 @@ def merge_reviews(reviewer_1: Path, reviewer_2: Path, out_path: Path) -> dict[st
                 "complete_populated_row_correct_yes_no": YES_NO,
                 "recommended_audit_status": AUDIT_STATUSES,
             },
-            f"{reviewer_name}.record_review",
+            f"{evaluator_name}.record_review",
         )
     if errors:
-        raise ValueError("Reviewer workbook validation failed:\n" + "\n".join(errors))
+        raise ValueError("Evaluator workbook validation failed:\n" + "\n".join(errors))
 
     required_columns = {
         "core_field_review": [
@@ -537,14 +537,14 @@ def merge_reviews(reviewer_1: Path, reviewer_2: Path, out_path: Path) -> dict[st
             "recommended_audit_status",
         ],
     }
-    reviewer_missing: dict[str, dict[str, int]] = {}
-    for reviewer_name, frames in (("reviewer_1", r1), ("reviewer_2", r2)):
-        reviewer_missing[reviewer_name] = {
+    evaluator_missing: dict[str, dict[str, int]] = {}
+    for evaluator_name, frames in (("evaluator_1", r1), ("evaluator_2", r2)):
+        evaluator_missing[evaluator_name] = {
             f"{sheet}.{column}": int(frames[sheet][column].map(clean).eq("").sum())
             for sheet, columns in required_columns.items()
             for column in columns
         }
-    total_reviewer_missing = sum(sum(values.values()) for values in reviewer_missing.values())
+    total_evaluator_missing = sum(sum(values.values()) for values in evaluator_missing.values())
 
     key_map = {
         "core_field_review": ["validation_record_id", "field"],
@@ -575,7 +575,7 @@ def merge_reviews(reviewer_1: Path, reviewer_2: Path, out_path: Path) -> dict[st
             {
                 "step": range(1, 5),
                 "instruction": [
-                    "Resolve only reviewer disagreements or missing required labels.",
+                    "Resolve only evaluator disagreements or missing required labels.",
                     "Use the source paper and frozen tolerance rules; do not inspect system status.",
                     "Complete every adjudicated field before scoring.",
                     "Do not alter validation_record_id or field columns.",
@@ -597,7 +597,7 @@ def merge_reviews(reviewer_1: Path, reviewer_2: Path, out_path: Path) -> dict[st
         right = right.rename(columns={column: f"r2_{column}" for column in input_map[sheet]})
         merged = left.merge(right, on=keys, how="outer", validate="one_to_one", indicator=True)
         if not merged["_merge"].eq("both").all():
-            raise ValueError(f"Reviewer row sets differ in {sheet}")
+            raise ValueError(f"Evaluator row sets differ in {sheet}")
         merged = merged.drop(columns="_merge")
         for column in input_map[sheet]:
             merged[f"adjudicated_{column}"] = ""
@@ -605,19 +605,19 @@ def merge_reviews(reviewer_1: Path, reviewer_2: Path, out_path: Path) -> dict[st
         disagree = np.zeros(len(merged), dtype=bool)
         for column in decision_columns:
             disagree |= merged[f"r1_{column}"].map(label).ne(merged[f"r2_{column}"].map(label))
-        merged.insert(len(base_columns), "reviewer_disagreement", np.where(disagree, "yes", "no"))
+        merged.insert(len(base_columns), "evaluator_disagreement", np.where(disagree, "yes", "no"))
         disagreement_counts[sheet] = int(disagree.sum())
         tables[sheet] = merged
     tables["numeric_tolerances"] = tolerance_table()
     write_tables(out_path, tables, input_prefixes=("adjudicated_",))
     result = {
-        "status": "awaiting_reviewer_completion" if total_reviewer_missing else "awaiting_adjudication",
-        "reviewer_1": str(reviewer_1),
-        "reviewer_2": str(reviewer_2),
+        "status": "awaiting_evaluator_completion" if total_evaluator_missing else "awaiting_adjudication",
+        "evaluator_1": str(evaluator_1),
+        "evaluator_2": str(evaluator_2),
         "adjudication_workbook": str(out_path),
         "disagreements": disagreement_counts,
-        "required_reviewer_cells_missing": total_reviewer_missing,
-        "missing_by_reviewer": reviewer_missing,
+        "required_evaluator_cells_missing": total_evaluator_missing,
+        "missing_by_evaluator": evaluator_missing,
     }
     (out_path.parent / "merge_manifest.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
@@ -859,27 +859,27 @@ def integrate_manuscript(template: Path, output: Path, metrics: dict[str, object
     record = metrics["record_metrics"]
     evidence = metrics["evidence_support_validity"]
     numeric = metrics["numeric_agreement"]["agreement"]
-    agreement = metrics["reviewer_agreement"]["pooled_decisions"]
+    agreement = metrics["evaluator_agreement"]["pooled_decisions"]
     result_text = (
         f"The blinded 60-record structured-extraction benchmark produced field-value precision of {primary['precision']:.3f} "
         f"(95% DOI-cluster bootstrap interval {ci['precision'][0]:.3f}-{ci['precision'][1]:.3f}), recall of {primary['recall']:.3f} "
         f"({ci['recall'][0]:.3f}-{ci['recall'][1]:.3f}), and F1 of {primary['f1']:.3f} ({ci['f1'][0]:.3f}-{ci['f1'][1]:.3f}). "
         f"Evidence-support validity was {evidence:.3f}, numeric tolerance agreement was {numeric:.3f}, sample-linking accuracy was "
         f"{record['sample_linking_accuracy']:.3f}, and complete core-row accuracy was {record['complete_core_row_accuracy']:.3f}. "
-        f"Reviewer agreement across pooled field decisions was {agreement['percent_agreement']:.3f} with Cohen kappa {agreement['cohen_kappa']:.3f}."
+        f"Evaluator agreement across pooled field decisions was {agreement['percent_agreement']:.3f} with Cohen kappa {agreement['cohen_kappa']:.3f}."
     )
     for paragraph in document.paragraphs:
         if "[RESULT REQUIRED BEFORE SUBMISSION]" in paragraph.text:
             replace_paragraph_text(paragraph, result_text)
-        elif "A frozen, two-reviewer 60-record structured-extraction benchmark has been prepared" in paragraph.text:
+        elif "A frozen, two-evaluator 60-record structured-extraction benchmark has been prepared" in paragraph.text:
             sentence = (
-                f"In a frozen two-reviewer 60-record benchmark, field-value precision, recall, and F1 were "
+                f"In a frozen two-evaluator 60-record benchmark, field-value precision, recall, and F1 were "
                 f"{primary['precision']:.3f}, {primary['recall']:.3f}, and {primary['f1']:.3f}, respectively."
             )
             replace_paragraph_text(
                 paragraph,
                 paragraph.text.replace(
-                    "A frozen, two-reviewer 60-record structured-extraction benchmark has been prepared, but its adjudicated field-level results must be inserted before submission.",
+                    "A frozen, two-evaluator 60-record structured-extraction benchmark has been prepared, but its adjudicated field-level results must be inserted before submission.",
                     sentence,
                 ),
             )
@@ -1003,7 +1003,7 @@ def score(adjudication: Path, master: Path, out_dir: Path, iterations: int, manu
         "numeric_agreement": numeric,
         "categorical_macro_f1": categorical,
         "record_metrics": record_metrics,
-        "reviewer_agreement": agreement_summary,
+        "evaluator_agreement": agreement_summary,
         "partial_policy": "partial counted as incorrect in primary metrics",
     }
     (out_dir / "structured_extraction_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
@@ -1035,12 +1035,12 @@ def score(adjudication: Path, master: Path, out_dir: Path, iterations: int, manu
     summary.to_csv(out_dir / "structured_extraction_metrics.csv", index=False)
     by_family.to_csv(out_dir / "metrics_by_field_family.csv", index=False)
     by_stratum.to_csv(out_dir / "metrics_by_validation_stratum.csv", index=False)
-    agreement_frame.to_csv(out_dir / "reviewer_agreement.csv", index=False)
+    agreement_frame.to_csv(out_dir / "evaluator_agreement.csv", index=False)
     with pd.ExcelWriter(out_dir / "structured_extraction_validation_results.xlsx", engine="openpyxl") as writer:
         summary.to_excel(writer, sheet_name="summary", index=False)
         by_family.to_excel(writer, sheet_name="by_field_family", index=False)
         by_stratum.to_excel(writer, sheet_name="by_stratum", index=False)
-        agreement_frame.to_excel(writer, sheet_name="reviewer_agreement", index=False)
+        agreement_frame.to_excel(writer, sheet_name="evaluator_agreement", index=False)
         pd.DataFrame(numeric["by_field"]).to_excel(writer, sheet_name="numeric_by_field", index=False)
     snippet = (
         f"The frozen 60-record benchmark yielded conservative field-value precision of {primary['precision']:.3f} "
@@ -1063,13 +1063,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build, merge, and score the frozen structured-extraction benchmark.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    build_parser = subparsers.add_parser("build", help="Create blinded reviewer packages from the frozen master workbook.")
+    build_parser = subparsers.add_parser("build", help="Create blinded evaluator packages from the frozen master workbook.")
     build_parser.add_argument("--master", type=Path, default=DEFAULT_MASTER)
     build_parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
 
     merge_parser = subparsers.add_parser("merge", help="Merge completed blinded reviews into an adjudication workbook.")
-    merge_parser.add_argument("--reviewer-1", type=Path, required=True)
-    merge_parser.add_argument("--reviewer-2", type=Path, required=True)
+    merge_parser.add_argument("--evaluator-1", type=Path, required=True)
+    merge_parser.add_argument("--evaluator-2", type=Path, required=True)
     merge_parser.add_argument("--out", type=Path, default=DEFAULT_OUT / "structured_extraction_adjudication.xlsx")
 
     score_parser = subparsers.add_parser("score", help="Score a completed adjudication workbook.")
@@ -1083,7 +1083,7 @@ def main() -> None:
     if args.command == "build":
         result = build_blinded(args.master.resolve(), args.out_dir.resolve())
     elif args.command == "merge":
-        result = merge_reviews(args.reviewer_1.resolve(), args.reviewer_2.resolve(), args.out.resolve())
+        result = merge_reviews(args.evaluator_1.resolve(), args.evaluator_2.resolve(), args.out.resolve())
     else:
         result = score(
             args.adjudication.resolve(),

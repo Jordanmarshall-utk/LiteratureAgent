@@ -267,13 +267,22 @@ def test_first_seen_multinomial_bootstrap_matches_literal_row_resampling() -> No
 
 
 def test_current_plot_scope_is_the_19_manuscript_used_source_panels() -> None:
-    rows = [{"plot_id": plot_id} for plot_id in sorted(validator.CURRENT_PLOT_IDS)]
+    with (SCRIPT.parents[1] / "figures/ALL_FIGURES.csv").open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
     assert len(rows) == 19
     assert validator.figure_identity_errors(rows) == []
     assert validator.figure_identity_errors(rows[:-1])
     assert validator.figure_identity_errors(rows + [rows[0]])
     for unused in validator.AUTHOR_GRAPHIC_IDS:
         assert validator.figure_identity_errors(rows + [{"plot_id": unused}])
+    for plot_id, field, stale_value in (
+        ("figs5_reasoning_graph", "current_figure", "Figure S5"),
+        ("figs6a_benchmark", "current_figure", "Figure S6"),
+        ("figs6c_benchmark", "panel", "c"),
+        ("figs6d_benchmark", "panel", "d"),
+    ):
+        changed = [{**row, **({field: stale_value} if row["plot_id"] == plot_id else {})} for row in rows]
+        assert f"current figure number or panel order differs: {plot_id}" in validator.figure_identity_errors(changed)
 
 
 def test_graphical_inventory_rejects_unindexed_diagnostic_and_alternative_exports(tmp_path: Path) -> None:

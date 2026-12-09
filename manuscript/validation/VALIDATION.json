@@ -8,7 +8,7 @@
         "panels": 19,
         "asset_references": 76,
         "author_created_graphics": 4,
-        "graphical_files": 92,
+        "graphical_files": 86,
         "unlisted_graphical_files": 0
       }
     },
@@ -62,6 +62,16 @@
       }
     },
     {
+      "check": "normalized_stability_panel_sources_and_exports",
+      "status": "PASS",
+      "details": {
+        "individual_panels": 2,
+        "distribution_values": 6075,
+        "ranking_coordinates": 18,
+        "minimum_full_height_text_pt": 11
+      }
+    },
+    {
       "check": "repair_evidence_counts",
       "status": "PASS",
       "details": {
@@ -103,7 +113,7 @@
       "check": "file_size_and_source_text",
       "status": "PASS",
       "details": {
-        "files_checked": 914,
+        "files_checked": 932,
         "longest_relative_path_length": 131
       }
     }
@@ -116,10 +126,5 @@
     "limit": 180
   },
   "file_issues": [],
-  "validated_at_utc": "2026-10-29T21:56:45.487888+00:00",
-  "post_validation_editorial_files_checked": 2,
-  "visually_reviewed_current_panels": [
-    "fig5a_stability_classification",
-    "fig5b_stability_regression"
-  ]
+  "validated_at_utc": "2026-12-09T17:12:31.462163+00:00"
 }

@@ -418,7 +418,7 @@ def build_annotation_tables(
         {
             "step": range(1, 10),
             "instruction": [
-                "Review source papers without consulting the other reviewer's decisions.",
+                "Review source papers without consulting the other evaluator's decisions.",
                 "Confirm DOI and sample/device identity before scoring individual fields.",
                 "Score every core field, including blank extracted values, to measure false negatives.",
                 "Use yes/no/partial exactly; reserve partial for normalized values that preserve meaning.",
@@ -426,7 +426,7 @@ def build_annotation_tables(
                 "Review every additional populated field for hallucination and value accuracy.",
                 "Mark complete-row correctness only when identity and every assessed field are correct.",
                 "Assign an independent accepted/sparse_accepted/weak_accepted/rejected decision.",
-                "Adjudicate disagreements only after both reviewers finish their blinded columns.",
+                "Adjudicate disagreements only after both evaluators finish their blinded columns.",
             ],
         }
     )
@@ -441,7 +441,7 @@ def build_annotation_tables(
             {"metric": "complete_core_row_accuracy", "definition": "Records with all core fields and identity correct / records assessed"},
             {"metric": "complete_populated_row_accuracy", "definition": "Records with every populated field and identity correct / records assessed"},
             {"metric": "audit_decision_accuracy", "definition": "System audit status agreeing with adjudicated status / records assessed"},
-            {"metric": "reviewer_agreement", "definition": "Percent agreement and Cohen kappa on doubly reviewed fields"},
+            {"metric": "evaluator_agreement", "definition": "Percent agreement and Cohen kappa on doubly reviewed fields"},
         ]
     )
 

@@ -9803,6 +9803,10 @@ def main():
 
 
 if __name__ == "__main__":
+    import sys as _entry_sys
+    if len(_entry_sys.argv) > 1 and _entry_sys.argv[1] == "synthesis":
+        from literature_agent.synthesis.__main__ import main as _synthesis_main
+        raise SystemExit(_synthesis_main(_entry_sys.argv[2:]))
     main()
 
 

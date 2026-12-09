@@ -79,9 +79,9 @@ scientific groups. Exact interventional TreeSHAP uses the retained 100-record
 background. These are in-sample model attributions, not held-out performance
 or causal effects.
 
-The historical 21,434-record SHAP files in the repository's `data/figure5/`
-retain their original contract. They are distinct from the current repaired
-manuscript analysis.
+The `data/figure5/` plotting inputs follow this repaired cohort. Their retained
+filenames identify the original plotting interface; current manuscript figure
+numbers are recorded in `manuscript/figures/ALL_FIGURES.csv`.
 
 ## Stability
 

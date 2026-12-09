@@ -18,8 +18,8 @@ Figure S2,,Figure S2,FigureS2,solvent SHAP
 Figure S3,,Figure S3,FigureS3,local SHAP
 Figure S4,a,Figure S4a,FigureS4A,normalized stability
 Figure S4,b,Figure S4b,FigureS4B,normalization sensitivity
-Figure S5,,Figure S5,FigureS5,reasoning graph
-Figure S6,a,Figure S6a,old Figure 3A,phrase recall benchmark
-Figure S6,b,Figure S6b,old Figure 3B,cosine similarity benchmark
-Figure S6,c,Figure S6c,old Figure 3C,token F1 benchmark
-Figure S6,d,Figure S6d,old Figure 3D,verbosity benchmark
+Figure 7,,Figure 7,FigureS5,reasoning graph
+Figure S5,a,Figure S5a,old Figure 3A,phrase recall benchmark
+Figure S5,b,Figure S5b,old Figure 3B,cosine similarity benchmark
+Figure S5,d,Figure S5d,old Figure 3C,token F1 benchmark
+Figure S5,c,Figure S5c,old Figure 3D,verbosity benchmark

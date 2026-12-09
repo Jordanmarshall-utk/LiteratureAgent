@@ -1,0 +1,73 @@
+{
+  "samples": [
+    {
+      "sample_id": "film_A",
+      "sample_label": "film A",
+      "route": {
+        "value": "solution_processed_thin_film",
+        "unit": null,
+        "status": "inferred",
+        "confidence": 0.8,
+        "evidence_ids": [
+          "e1"
+        ]
+      },
+      "material": {
+        "composition": {
+          "value": "PEA2PbI4",
+          "unit": null,
+          "status": "reported",
+          "confidence": 0.8,
+          "evidence_ids": [
+            "e1"
+          ]
+        }
+      },
+      "operations": [
+        {
+          "operation_id": "anneal",
+          "sequence": 1,
+          "kind": "annealing",
+          "parameters": {
+            "temperature": {
+              "value": 100,
+              "unit": "\u00b0C",
+              "status": "reported",
+              "confidence": 0.8,
+              "evidence_ids": [
+                "e1"
+              ]
+            },
+            "duration": {
+              "value": 10,
+              "unit": "min",
+              "status": "reported",
+              "confidence": 0.8,
+              "evidence_ids": [
+                "e1"
+              ]
+            }
+          }
+        }
+      ],
+      "outcome": {
+        "classification": "successful_synthesis",
+        "evidence_ids": [
+          "e2"
+        ]
+      },
+      "evidence": [
+        {
+          "evidence_id": "e1",
+          "document_id": "main",
+          "quote": "PEA2PbI4 film A was spin coated from DMF at 4000 rpm, then annealed at 100 \u00b0C for 10 min."
+        },
+        {
+          "evidence_id": "e2",
+          "document_id": "main",
+          "quote": "XRD confirmed the layered PEA2PbI4 phase in film A."
+        }
+      ]
+    }
+  ]
+}

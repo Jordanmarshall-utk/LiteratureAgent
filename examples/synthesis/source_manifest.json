@@ -1,0 +1,24 @@
+{
+  "publication": {
+    "doi": "10.1234/synthetic-software-fixture",
+    "title": "Synthetic software fixture, not a publication",
+    "year": 2026
+  },
+  "source_scope": "synthetic_software_fixture",
+  "documents": [
+    {
+      "id": "main",
+      "kind": "main_text",
+      "path": "source.txt",
+      "sha256": "20a3bc8c3e4cb0ad4e94f230c59b39cda348ace013ca8b497c9223757a50f05e",
+      "retrieval_status": "retrieved",
+      "url": "https://example.invalid/synthetic-software-fixture"
+    },
+    {
+      "id": "supplement",
+      "kind": "supplementary",
+      "retrieval_status": "not_retrieved",
+      "note": "No supplementary source is part of this synthetic fixture."
+    }
+  ]
+}

@@ -1,9 +1,13 @@
-LiteratureAgent 2.2.1
+LiteratureAgent 2.3.0
 
 The source release includes the application, pipeline, model implementation,
 configuration, tests, third-party notices, and manuscript research materials.
 Current file hashes are recorded in manuscript/validation/FILE_MANIFEST.csv.
 
+Runtime workflow guide: docs/WORKFLOWS.md
+Extraction controller: literature_agent_pipeline.py
+Synthesis extraction: python -m literature_agent.synthesis
+Local replay example: examples/synthesis/
 Current manuscript source: manuscript/source/data/
 Included manuscript plot scope: manuscript/figures/ALL_FIGURES.csv
 Author-created figure scope: manuscript/figures/AUTHOR_GRAPHICS.csv

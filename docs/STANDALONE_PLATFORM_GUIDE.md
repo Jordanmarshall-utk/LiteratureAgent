@@ -2,29 +2,31 @@
 
 ## Install and start
 
-The supported Windows bundle includes a portable Python 3.12 runtime and the
-unchanged official Ollama Windows installer.
+Windows setup works from either a source checkout or a distribution ZIP.
+The optional complete distribution includes a portable Python 3.12 runtime
+and the official Ollama Windows installer. A source checkout or source-only
+ZIP uses an installed Python and Ollama, or Windows Package Manager to obtain
+them when available.
 
 1. Extract the complete ZIP to a local folder.
 2. Run `Setup_LiteratureAgent.cmd`.
-3. Complete the Ollama installer if it opens.
+3. Complete installation of the required Python/Ollama tools if prompted.
 4. Wait while setup installs Python packages, downloads both Qwen models, runs a
    local model smoke test, and saves matching application settings.
 5. Run `Launch_LiteratureAgent.cmd`.
 
-The normal laptop profile installs `qwen2.5:3b` and `qwen2.5vl:3b` (about
-5.1 GB of model downloads). `Setup_Quality_Models.cmd` switches to
-`qwen2.5:7b` and `qwen2.5vl:7b-q4_K_M` (about 10.7 GB). Later launches remember
+The normal laptop profile installs `qwen2.5:3b` and `qwen2.5vl:3b`.
+`Setup_Quality_Models.cmd` switches to `qwen2.5:7b` and
+`qwen2.5vl:7b-q4_K_M`. Later launches remember
 the selected profile. Qwen weights are downloaded by Ollama and are not
 redistributed in the ZIP.
 
-The interface runs locally at `http://127.0.0.1:8501`. Settings, logs, the
-private Python environment, and run history are stored under
-`%LOCALAPPDATA%\LiteratureAgent`, so the extracted application folder contains
-no personal configuration.
-
-The production package opens the working application directly. It does not
-start a prerecorded or video-demonstration interface.
+The interface runs locally at `http://127.0.0.1:8501`. When using the Windows
+launcher, settings, logs, the Python environment, and run history are stored
+under `%LOCALAPPDATA%\LiteratureAgent`. `LITERATUREAGENT_RUNTIME_HOME` overrides
+that location. Running Streamlit directly defaults to `platform_workspace/`
+inside the source checkout; both runtime locations are outside the tracked
+source files.
 
 ## Domain profiles
 
@@ -105,6 +107,11 @@ the JSON contract and when richer typed relationships are needed.
 - **Results:** inspect and download CSV, JSON, text, image, spreadsheet, and PDF
   artifacts.
 
+The separate synthesis CLI prepares prompts, validates saved responses, or
+calls a bounded local model for source-linked synthesis records. It uses
+its own schema and database output. See [the workflow guide](WORKFLOWS.md)
+for all controller stages, graph policies, and synthesis commands.
+
 The user-supplied search query is preserved. General/oxide runs disable the old
 photovoltaic candidate ranking and PCE schema-family calls. Vision prompts also
 follow the selected domain. The legacy inline-vision path is intentionally
@@ -114,24 +121,33 @@ Vision pass** workflow instead.
 ## Google Drive and privacy
 
 No API keys, OAuth files, prior papers, prior runs, or model weights are in the
-distribution. Optional Google OAuth files must be supplied by the recipient.
+distribution. Optional Google OAuth files are supplied locally.
 Local model requests go to Ollama on that computer. Web literature retrieval
 still contacts the selected scholarly/web services. LiteratureAgent does not
 ship a personal Unpaywall identity; set `UNPAYWALL_EMAIL` (or pass
 `--unpaywall_email`) if that retrieval source should be used.
 
-## Building the supported bundle
+## Building a Windows distribution
 
 From the project root:
 
 ```powershell
-python .\scripts\build_windows_release.py
+python .\scripts\build_windows_release.py --source-only
 ```
 
-The builder requires the local portable runtime at
-`polaris_full_stack/.tools/Python312` and
-`third_party/installers/OllamaSetup.exe`. These large prerequisites are not
-ordinary source-control payloads. The builder audits the staged package for
-credentials, generated files, machine-specific paths, required customization
-resources, and video-demo code; creates a per-file SHA-256 manifest; and writes
-the ZIP plus a ZIP SHA-256 file to `deliverables/distribution`.
+The source-only package contains the application code and setup scripts.
+Its setup uses an installed Python/Ollama or the available Windows installer
+tools. It does not embed a Python runtime or Ollama installer.
+
+To include those bootstrap assets, provide their locations explicitly:
+
+```powershell
+python .\scripts\build_windows_release.py --python-runtime path/to/Python312 --ollama-installer path/to/OllamaSetup.exe
+```
+
+The builder audits the staged package for credentials, generated state,
+machine-specific paths, and required runtime resources. It creates a per-file
+SHA-256 manifest and writes the ZIP plus its SHA-256 file under
+`deliverables/distribution`; `--output-dir` selects another directory.
+Neither package embeds the downloaded model weights. Use
+`python scripts/build_windows_release.py --help` for the current options.

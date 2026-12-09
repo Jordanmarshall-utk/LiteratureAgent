@@ -27,7 +27,12 @@ function Find-Python {
     $bundled = Join-Path $project ".tools\Python312\python.exe"
     if (Test-Path -LiteralPath $bundled) { return @{Exe=$bundled; Prefix=@()} }
     $py = Get-Command py -ErrorAction SilentlyContinue
-    if ($py) { return @{Exe=$py.Source; Prefix=@("-3.11")} }
+    if ($py) {
+        foreach ($version in @("-3.12", "-3.11")) {
+            & $py.Source $version -c "import sys; print(sys.executable)" *> $null
+            if ($LASTEXITCODE -eq 0) { return @{Exe=$py.Source; Prefix=@($version)} }
+        }
+    }
     foreach ($candidate in @(
         "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe",
         "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
@@ -97,7 +102,7 @@ $python = Find-Python
 if (-not $python) {
     $winget = Get-Command winget -ErrorAction SilentlyContinue
     if (-not $winget) {
-        throw "Python is missing. Re-extract the complete bundle, which includes .tools\Python312."
+        throw "Python 3.11 or 3.12 is required. Install Python or Windows Package Manager, or use a distribution with .tools\Python312."
     }
     Write-Host "Installing Python 3.11 with Windows Package Manager..."
     & $winget.Source install --exact --id Python.Python.3.11 --accept-package-agreements --accept-source-agreements
@@ -117,7 +122,10 @@ if (-not (Test-Path -LiteralPath $venvPython)) {
 }
 
 $requirements = Join-Path $project "requirements-platform.txt"
-$requirementsHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $requirements).Hash
+$requirementsHash = & $venvPython (Join-Path $PSScriptRoot "requirements_fingerprint.py") $requirements
+if ($LASTEXITCODE -ne 0 -or $requirementsHash -notmatch "^[0-9a-f]{64}$") {
+    throw "Could not fingerprint the platform requirements and their included dependency files."
+}
 $installedHash = ""
 if (Test-Path -LiteralPath $statePath) {
     try { $installedHash = (Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json).requirements_sha256 } catch {}
@@ -201,7 +209,7 @@ $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     $utf8NoBom
 )
 $state = [ordered]@{
-    package_version = "2.1.0"
+    package_version = (Get-Content -LiteralPath (Join-Path $project "VERSION") -Raw).Trim()
     requirements_sha256 = $requirementsHash
     model_profile = $ModelProfile
     text_model = $textModel

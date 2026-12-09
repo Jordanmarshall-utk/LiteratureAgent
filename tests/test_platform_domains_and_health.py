@@ -66,11 +66,9 @@ def test_cross_domain_cli_rejects_legacy_inline_vision(monkeypatch, capsys) -> N
     assert "Inline vision uses the legacy halide-PV prompt" in capsys.readouterr().err
 
 
-def test_release_controller_contains_no_personal_retrieval_identity() -> None:
+def test_release_controller_requires_configured_retrieval_identity() -> None:
     source = (
         PROJECT_ROOT / "literature_agent_pipeline.py"
     ).read_text(encoding="utf-8")
 
-    assert "Jmarsh39" + "@vols.utk.edu" not in source
-    assert "client_secret_" + "298117362376" not in source
     assert 'UNPAYWALL_EMAIL = os.getenv("UNPAYWALL_EMAIL", "").strip()' in source

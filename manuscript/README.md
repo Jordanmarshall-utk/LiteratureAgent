@@ -1,60 +1,73 @@
 # Manuscript figures and supporting data
 
-These materials combine the repaired analysis of 27 October 2026, the completed
-stability and PCE comparisons of 28 October, the canonical identity and grouping
-checks of 29 October, and the manuscript figure sources.
-The included 19 source panels comprise nine main and ten supplementary panels.
-They are plot/diagram components used in the manuscript, not a substitute for
-the author's assembled figures.
+This directory contains the scientific source tables, saved predictions,
+evaluation partitions, figure components, and validation tools for the
+LiteratureAgent manuscript. Numerical results use the repaired October 2026
+analysis and final canonical-publication uncertainty estimates. Figure numbers
+follow the December 2026 manuscript: the directional-claim diagram is Figure 7
+and the system benchmark is Figure S5.
 
-- `figures/`: the 19 used source panels and their used legends, plus a separate
-  author-created-graphics inventory.
-- `source/data/`: exact figure inputs and shared scientific tables.
-- `source/specifications/`: endpoint definitions and plotting specifications.
+The 19 supplied plot and diagram components comprise ten main-text and nine
+supplementary panels. Each component is supplied separately for manual figure
+assembly. Figure S4 uses the grid-free December 2026 exports with 11-point labels
+and 12-point axis text.
+
+## Directory contents
+
+- `figures/`: individual panel exports, editable sources, figure indexes, and
+  legends. `AUTHOR_GRAPHICS.csv` identifies manually designed graphics whose
+  final editable masters are outside this repository.
+- `source/data/`: numerical plotting inputs and shared scientific tables.
+- `source/specifications/`: plotting definitions and current figure numbers.
 - `source/graph_assets/`: graph aggregates and representative relationships.
-- `analysis/`: paired estimates, saved predictions, split membership, folds,
+- `analysis/`: estimates, saved predictions, split membership, verified folds,
   stability alternatives, and dependency records.
-- `data_adjudication/`: 173-field final adjudication, typed repairs, eligibility
-  decisions, publication mappings, and data provenance.
-- `supplementary_data/`: Data S1, S1a, S1b, S1c, S1d, and S2.
-- `scripts/`: plotting, statistical comparison, and validation tools.
-- `provenance/`: input identities and release transformations.
+- `data_adjudication/`: the 173-field evidence assessment, typed corrections,
+  eligibility decisions, and publication-identity mappings.
+- `supplementary_data/`: Data S1 and its companion files, plus the complete
+  Data S2 predictor inventory.
+- `scripts/`: plotting, statistical comparison, and validation commands.
+- `provenance/`: source identities, release transformations, and figure scope.
 
-[Reproduction instructions](docs/REPRODUCIBILITY.md) distinguish rebuilding
-figures from refitting models. [Analysis details](docs/ANALYSIS.md) describe the
-populations, uncertainty estimates, evidence scope, and current figure numbers.
+## Validation and plotting
 
-Figure 5a and 5b use the final canonical-publication bootstrap intervals. All
-24 plotted intervals are updated; the 28 October point estimates and verified
-historical folds are retained. Only seven Original publication counts merge
-case aliases, from 1,822 raw labels to 1,821 canonical identities. Their editable
-assets are vector SVGs. The two panels are supplied separately for manual
-manuscript assembly; no manuscript layout is assembled here. The other Origin
-panels retain the supplied OPJU projects. Dense SHAP SVG/PDF exports embed the
-complete raster rendering; the OPJU files retain editable plot data.
+From the repository root:
 
-Figures 1, 2, 4a and 6 use author-created PowerPoint graphics. The different
-generated workflow, campaign-bar, five-paper and integrated-graph illustrations
-are not current manuscript graphics and are excluded, including the outdated
-five-paper PowerPoint/preview. `figures/AUTHOR_GRAPHICS.csv` identifies these
-locations and the supporting data retained in the repository. No unverified
-final PowerPoint master is claimed. The reviewed DOCX files and their comments
-are not included. Figure S5 retains the used three-path scientific diagram as
-a source component; the supplied SI uses a more compact author-assembled layout.
+```powershell
+python -m pip install -r manuscript/requirements.txt
+python manuscript/scripts/validate_release.py
+python manuscript/scripts/reproduce_comparisons.py --check
+python manuscript/scripts/plot_stability.py
+python manuscript/scripts/plot_normalized_stability.py
+```
 
-The supplied documents determine figure membership, not numerical authority:
-the corrected Figure 5 panels remain the approved updated sources for insertion
-into the manuscript. The 24 Figure 5 estimates are data rows across two panels,
-not a count of included image files. All scientific tables, saved predictions,
-folds and audit evidence remain; only unused rendered assets are excluded.
+The final two commands render individual Figure 5 and S4 panels. S4 exports
+are 4.5 by 4.1 inches, with editable SVG, vector PDF, and 600-dpi PNG outputs.
+The S4 command needs no OriginPro installation and uses the released nine-scenario,
+675-record source cohort. Generated files go into `manuscript/build/`.
 
-The validation report measures file integrity and scientific consistency. It
-does not certify journal acceptance, author approval, licensing, or a new
-independent validation study.
+[Reproduction instructions](docs/REPRODUCIBILITY.md) describe optional OriginPro
+workflows and the data needed to refit models.
+[Analysis definitions](docs/ANALYSIS.md) explain the populations, uncertainty
+estimates, and scientific interpretation limits.
 
-The row-random PCE diagnostic excludes the same canonical test sample from
-all three training conditions and uses 17,267 expanded training records.
-The primary Figure 3 results remain unchanged. Data S2 distinguishes the
-278 retained predictors from excluded fields and records indirect descriptor
-lineage; direct exclusion is not a claim that a field cannot contribute through
-an engineered descriptor.
+## Figure identities and scientific scope
+
+`figures/ALL_FIGURES.csv` supplies current figure membership and asset paths.
+Stable analysis IDs retain their original names: `figs5_reasoning_graph` now
+corresponds to Figure 7, and `figs6*_benchmark` correspond to Figure S5. The
+benchmark's verbosity panel is S5c and token-F1 panel is S5d.
+
+Figures 1, 2, 4a, and 6 are manually designed diagrams. Their scientific source
+tables are included; final editable layout masters are not available here.
+Dense SHAP SVG/PDF exports contain the complete raster rendering, while their
+Origin projects retain editable plot data. Figure 5 and S4 SVG/PDF exports
+retain vector graphics.
+
+The current SHAP cohort contains 21,426 records from 4,080 publication groups,
+with 278 predictors and 218 scientific groups. The primary Figure 3 evaluation
+uses fixed publication-aware tests. The row-random diagnostic is a separate
+comparison with publication overlap. Figure 5 retains the final 24 selected
+estimates and confidence intervals; Table S10 reports all 33 outcome/input-set
+comparisons. These statistical checks use saved outputs and do not rerun
+publication acquisition or fit new models.

@@ -9,7 +9,12 @@ permissions:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,5 +25,11 @@ jobs:
         run: python -m pip install -r requirements-dev.txt -r manuscript/requirements.txt
       - name: Run tests
         run: python -m pytest tests -q
+      - name: Check command-line entry points
+        run: |
+          python literature_agent_pipeline.py --help
+          python -m literature_agent.synthesis --help
+      - name: Check saved paired comparisons
+        run: python manuscript/scripts/reproduce_comparisons.py --check
       - name: Validate manuscript release
         run: python manuscript/scripts/validate_release.py

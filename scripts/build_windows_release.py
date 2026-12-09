@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import argparse
 import hashlib
 import re
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -14,8 +16,9 @@ VERSION = (PROJECT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
 PACKAGE_NAME = f"LiteratureAgent_Standalone_Windows_{VERSION}"
 STAGING_ROOT = DIST_ROOT / PACKAGE_NAME
 ZIP_PATH = DIST_ROOT / f"{PACKAGE_NAME}.zip"
-PYTHON_RUNTIME = PROJECT_ROOT / "polaris_full_stack" / ".tools" / "Python312"
+PYTHON_RUNTIME = PROJECT_ROOT / ".tools" / "Python312"
 OLLAMA_INSTALLER = PROJECT_ROOT / "third_party" / "installers" / "OllamaSetup.exe"
+SOURCE_ONLY = False
 
 IGNORED_NAMES = {
     ".git", ".github", ".idea", ".pytest_cache", ".ruff_cache", ".venv",
@@ -73,7 +76,8 @@ def _sha256(path: Path) -> str:
 
 
 def _copy_payload() -> None:
-    _copy_tree(PYTHON_RUNTIME, STAGING_ROOT / ".tools" / "Python312")
+    if not SOURCE_ONLY:
+        _copy_tree(PYTHON_RUNTIME, STAGING_ROOT / ".tools" / "Python312")
     _copy_tree(PROJECT_ROOT / "literature_agent_platform", STAGING_ROOT / "literature_agent_platform")
     _copy_tree(PROJECT_ROOT / "literature_agent", STAGING_ROOT / "literature_agent")
     _copy_tree(PROJECT_ROOT / "config", STAGING_ROOT / "config")
@@ -82,6 +86,7 @@ def _copy_payload() -> None:
         "literature_agent_pipeline.py",
         "requirements.txt",
         "requirements-platform.txt",
+        "VERSION",
         "START_LITERATURE_AGENT.cmd",
         "Setup_LiteratureAgent.cmd",
         "Setup_Quality_Models.cmd",
@@ -94,6 +99,9 @@ def _copy_payload() -> None:
         "run_expansion_campaign.py",
         "build_literature_knowledge_graph.py",
         "build_reasoning_policy_knowledge_graph_variants.py",
+        "recover_literatureagent_targets_from_source_text.py",
+        "source_first_device_extraction.py",
+        "requirements_fingerprint.py",
     ):
         _copy(PROJECT_ROOT / "scripts" / name, STAGING_ROOT / "scripts" / name)
 
@@ -101,16 +109,42 @@ def _copy_payload() -> None:
         PROJECT_ROOT / "data" / "Perovskite_database_content_all_data.csv",
         STAGING_ROOT / "data" / "Perovskite_database_content_all_data.csv",
     )
+    _copy(PROJECT_ROOT / "data" / "README.md", STAGING_ROOT / "data" / "README.md")
     _copy(
         PROJECT_ROOT / "models" / "pce_stability.py",
         STAGING_ROOT / "models" / "pce_stability.py",
     )
-    _copy(OLLAMA_INSTALLER, STAGING_ROOT / "installers" / "OllamaSetup.exe")
+    if not SOURCE_ONLY:
+        _copy(OLLAMA_INSTALLER, STAGING_ROOT / "installers" / "OllamaSetup.exe")
+    _copy_tree(PROJECT_ROOT / "examples", STAGING_ROOT / "examples")
     _copy_tree(PROJECT_ROOT / "third_party" / "licenses", STAGING_ROOT / "third_party" / "licenses")
     _copy(PROJECT_ROOT / "docs" / "STANDALONE_PLATFORM_GUIDE.md", STAGING_ROOT / "docs" / "STANDALONE_PLATFORM_GUIDE.md")
     _copy(PROJECT_ROOT / "docs" / "CUSTOMIZING_FOR_A_NEW_DOMAIN.md", STAGING_ROOT / "docs" / "CUSTOMIZING_FOR_A_NEW_DOMAIN.md")
+    for name in ("WORKFLOWS.md", "RIGHTS.md", "CITATION.md"):
+        _copy(PROJECT_ROOT / "docs" / name, STAGING_ROOT / "docs" / name)
     (STAGING_ROOT / "secrets").mkdir(parents=True, exist_ok=True)
     _write(STAGING_ROOT / "secrets" / "README.txt", "Optional Google OAuth files belong here. Never share personal credentials or tokens.")
+    # Runtime packages omit manuscript and historical analysis payloads. Their
+    # documentation links should still open the corresponding repository pages.
+    for path in STAGING_ROOT.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+
+        def resolve_link(match):
+            target = match.group(1)
+            if "://" in target or target.startswith(("#", "mailto:")):
+                return match.group(0)
+            local, separator, anchor = target.partition("#")
+            resolved = (path.parent / local).resolve()
+            if resolved.exists():
+                return match.group(0)
+            try:
+                relative = resolved.relative_to(STAGING_ROOT.resolve()).as_posix()
+            except ValueError:
+                return match.group(0)
+            url = "https://github.com/Jordanmarshall-utk/LiteratureAgent/blob/main/" + quote(relative)
+            return "](" + url + (separator + anchor if separator else "") + ")"
+
+        path.write_text(re.sub(r"\]\(([^)]+)\)", resolve_link, text), encoding="utf-8")
 
 
 def _write_recipient_files() -> None:
@@ -193,12 +227,21 @@ the ZIP; Ollama downloads them on first setup. Model names and license links are
 documented in third_party/licenses/QWEN_MODEL_NOTICE.txt.
 """,
     )
+    if SOURCE_ONLY:
+        readme = STAGING_ROOT / "README_FIRST.txt"
+        text = readme.read_text(encoding="utf-8")
+        text = text.replace("Python and the official Ollama Windows installer are included in this package.",
+                            "This source package uses installed Python and Ollama, or Windows Package Manager during setup.")
+        text = text.replace("- The original Ollama installer is in installers\\OllamaSetup.exe.",
+                            "- Install Ollama from its official website if Windows Package Manager is unavailable.")
+        _write(readme, text)
+        _write(STAGING_ROOT / "THIRD_PARTY_NOTICES.txt",
+               "This source package does not contain Python, Ollama installers, or Qwen model weights. "
+               "Dependency notices are in third_party/licenses/. Setup downloads dependencies separately.")
 
 
 def _audit_and_manifest() -> tuple[int, int]:
     required = (
-        ".tools/Python312/python.exe",
-        "installers/OllamaSetup.exe",
         "scripts/install_and_launch_platform.ps1",
         "literature_agent_platform/app.py",
         "literature_agent_platform/domain_profiles.py",
@@ -212,9 +255,22 @@ def _audit_and_manifest() -> tuple[int, int]:
         "docs/CUSTOMIZING_FOR_A_NEW_DOMAIN.md",
         "docs/STANDALONE_PLATFORM_GUIDE.md",
         "literature_agent/domain_pack.py",
+        "literature_agent/synthesis/__main__.py",
+        "scripts/source_first_device_extraction.py",
+        "scripts/recover_literatureagent_targets_from_source_text.py",
+        "scripts/requirements_fingerprint.py",
+        "config/domain_packs/hybrid_perovskite_synthesis.json",
+        "config/schemas/hybrid_perovskite_synthesis.schema.json",
+        "examples/synthesis/source_manifest.json",
+        "docs/WORKFLOWS.md",
+        "docs/RIGHTS.md",
+        "docs/CITATION.md",
+        "data/README.md",
         "third_party/licenses/Ollama_LICENSE.txt",
         "README_FIRST.txt",
     )
+    if not SOURCE_ONLY:
+        required += (".tools/Python312/python.exe", "installers/OllamaSetup.exe")
     missing = [name for name in required if not (STAGING_ROOT / name).is_file()]
     if missing:
         raise RuntimeError("Missing required package files: " + ", ".join(missing))
@@ -271,9 +327,23 @@ def _zip() -> str:
 
 
 def main() -> int:
-    for required in (PYTHON_RUNTIME / "python.exe", OLLAMA_INSTALLER):
-        if not required.is_file():
-            raise FileNotFoundError(required)
+    global DIST_ROOT, PACKAGE_NAME, STAGING_ROOT, ZIP_PATH, PYTHON_RUNTIME, OLLAMA_INSTALLER, SOURCE_ONLY
+    parser = argparse.ArgumentParser(description="Build a Windows package from this source checkout.")
+    parser.add_argument("--source-only", action="store_true", help="Package source and data; setup uses installed Python/Ollama or Windows Package Manager.")
+    parser.add_argument("--python-runtime", type=Path, default=PYTHON_RUNTIME, help="Directory containing an independently supplied Python runtime and python.exe.")
+    parser.add_argument("--ollama-installer", type=Path, default=OLLAMA_INSTALLER, help="Path to an official Ollama Windows installer.")
+    parser.add_argument("--output-dir", type=Path, default=DIST_ROOT)
+    args = parser.parse_args()
+    SOURCE_ONLY = args.source_only
+    PYTHON_RUNTIME, OLLAMA_INSTALLER = args.python_runtime.resolve(), args.ollama_installer.resolve()
+    DIST_ROOT = args.output_dir.resolve()
+    PACKAGE_NAME = f"LiteratureAgent_{'Source' if SOURCE_ONLY else 'Standalone'}_Windows_{VERSION}"
+    STAGING_ROOT = DIST_ROOT / PACKAGE_NAME
+    ZIP_PATH = DIST_ROOT / f"{PACKAGE_NAME}.zip"
+    if not SOURCE_ONLY:
+        for required in (PYTHON_RUNTIME / "python.exe", OLLAMA_INSTALLER):
+            if not required.is_file():
+                parser.error(f"Missing full-package prerequisite: {required}. Supply --python-runtime and --ollama-installer, or use --source-only.")
     DIST_ROOT.mkdir(parents=True, exist_ok=True)
     if STAGING_ROOT.exists():
         _assert_distribution_path(STAGING_ROOT)

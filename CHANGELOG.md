@@ -1,5 +1,21 @@
 # Changes
 
+## 2.3.0 — 9 December 2026
+
+- Documented every controller stage, source choice, domain profile, graph-policy
+  comparison, and source-bound device/synthesis mode with explicit input and
+  model requirements.
+- Added the synthesis runtime, schemas, and a synthetic preparation/replay
+  example. Kept synthesis outputs separate from photovoltaic database records.
+- Made Windows distribution builds usable from the public source checkout with
+  a source-only option and explicit optional runtime/installer paths.
+- Updated the individual Figure S4 panels for legible manual assembly, retaining
+  their source values and removing grid lines.
+- Reorganized the entry documentation around workflows, scientific inputs,
+  manuscript reproduction, local credentials, and validation scope. Added
+  upstream baseline-data attribution and retained the current software-rights
+  notice.
+
 ## 2.2.1 — 29 October 2026
 
 - Aligned the graphical-asset inventory with the supplied manuscript and SI.

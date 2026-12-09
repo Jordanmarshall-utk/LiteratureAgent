@@ -1,0 +1,15 @@
+{
+  "doi": "10.1002/cssc.71029",
+  "original_source_sha256": "ebeb2d55fbd1869e27c0b8f68a1cdafdc445bb8ca7ef7a8e9cf01169ae6ad5b2",
+  "performance_quote": "Annealing improves device performance in both deposition routes, raising the champion PCE from 19.55% (SNA) to 22.04% (SA) in the solution route and from 20.58% (ENA) to 21.12% (EA) in the evaporation route.",
+  "sam_quote": "Here, we compare MeO‐2PACz SAMs prepared by spin coating and by VTE, each with and without postannealing at 100 °C, yielding four sample groups.",
+  "composition_quote": "The perovskite absorber used in this study was Cs0.17FA0.83Pb(I0.83Br0.17)3",
+  "reference_title": "Band‐Gap Tuning of Lead Halide Perovskites Using a Sequential Deposition Process",
+  "expected_source_configurations": {
+    "SNA": 19.55,
+    "SA": 22.04,
+    "ENA": 20.58,
+    "EA": 21.12
+  },
+  "fixture_policy": "Short attributed source quotations for regression tests. No unavailable supplementary conditions are synthesized."
+}

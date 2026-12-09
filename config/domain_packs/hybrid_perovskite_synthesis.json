@@ -1,0 +1,29 @@
+{
+  "id": "hybrid_perovskite_synthesis",
+  "version": "1.0.0",
+  "description": "ATHENA WG3 sample-level synthesis ontology; use python -m literature_agent.synthesis, not PV integration.",
+  "schema": "../schemas/hybrid_perovskite_synthesis.schema.json",
+  "canonical_terms": [
+    {"canonical": "phenethylammonium", "aliases": ["PEA", "2-phenylethylammonium", "phenylethylammonium"], "category": "spacer_cation"},
+    {"canonical": "phenethylammonium iodide", "aliases": ["PEAI", "phenylethylammonium iodide"], "category": "precursor_salt"},
+    {"canonical": "n-butylammonium", "aliases": ["BA", "butylammonium"], "category": "spacer_cation"},
+    {"canonical": "n-butylammonium iodide", "aliases": ["BAI", "butylammonium iodide"], "category": "precursor_salt"},
+    {"canonical": "dimethylformamide", "aliases": ["DMF", "N,N-dimethylformamide"], "category": "solvent"},
+    {"canonical": "dimethyl sulfoxide", "aliases": ["DMSO", "dimethylsulfoxide"], "category": "solvent"},
+    {"canonical": "gamma-butyrolactone", "aliases": ["GBL", "γ-butyrolactone"], "category": "solvent"},
+    {"canonical": "Ruddlesden-Popper", "aliases": ["RP", "Ruddlesden–Popper"], "category": "structural_family"},
+    {"canonical": "Dion-Jacobson", "aliases": ["DJ", "Dion–Jacobson"], "category": "structural_family"}
+  ],
+  "identity_policy": "Aliases are lexical lookup aids only. Keep salt, neutral amine, protonated cation, positional isomers and stereoisomers distinct. Never generate SMILES or a CIF from a name.",
+  "units": {
+    "temperature": ["°C", "K"], "duration": ["s", "min", "h", "day"],
+    "concentration": ["M", "mM", "mol/L", "mg/mL"], "spin_speed": ["rpm"],
+    "wavelength": ["nm", "eV"], "plqy": ["%", "fraction"], "lattice": ["Å", "nm"]
+  },
+  "structured_output": {
+    "domain_instruction": "Extract experimentally distinct material samples and preserve their complete condition/outcome associations. Never merge experiments by paper or spacer. Use the dedicated synthesis schema and source-bound validator. Missing evidence is not failed synthesis. Keep calculations out of experimental optical measurements.",
+    "fields": {
+      "synthesis_samples": []
+    }
+  }
+}

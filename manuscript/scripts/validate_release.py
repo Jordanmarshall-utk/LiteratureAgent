@@ -26,6 +26,9 @@ EXCLUDED_DIRECTORIES = {
     ".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".cache",
     ".mypy_cache", ".ruff_cache", ".idea", ".vscode", "build", "dist",
 }
+ROOT_RUNTIME_DIRECTORIES = {
+    "platform_workspace", "results", "deliverables", "artifacts", "lit_outputs",
+}
 TEXT_SUFFIXES = {
     ".py", ".md", ".txt", ".json", ".jsonl", ".csv", ".svg", ".xml",
     ".ps1", ".cmd", ".bat", ".yml", ".yaml", ".toml", ".ini", ".bib", ".ris",
@@ -47,6 +50,12 @@ AUTHORING_PATTERN = re.compile(
         "co" + "dex", "pro" + "fessor", "hand" + "off", "co" + "worker",
         "repackag" + r"(?:e|ed|es|ing)",
     )) + r")(?![a-z])", re.IGNORECASE,
+)
+AUDIENCE_INSTRUCTION_PATTERN = re.compile(
+    r"\b(?:for|to|dear|send(?:ing)?\s+to|prepared\s+for)\s+"
+    r"(?:(?:the|our|your|a)\s+)?(?:"
+    + "mah" + "shid|re" + r"viewers?|co" + r"[- ]?workers?)\b",
+    re.IGNORECASE,
 )
 PERSONAL_PATH_PATTERN = re.compile(
     r"(?:[a-z]:[\\/]+(?:Users[\\/]+[^<\\/\s\"']+|LiteratureAgentProject)"
@@ -73,10 +82,18 @@ def sha256(path: Path) -> str:
 
 
 def release_files(root: Path) -> list[Path]:
+    def is_source(path: Path) -> bool:
+        parts = path.relative_to(root).parts
+        if parts[0] in ROOT_RUNTIME_DIRECTORIES:
+            return False
+        if parts[0] == "secrets" and parts != ("secrets", "README.md"):
+            return False
+        return not set(parts).intersection(EXCLUDED_DIRECTORIES)
+
     return sorted(
         path for path in root.rglob("*")
         if path.is_file()
-        and not set(path.relative_to(root).parts).intersection(EXCLUDED_DIRECTORIES)
+        and is_source(path)
         and path.relative_to(root).as_posix() not in GENERATED_REPORTS
         and not path.name.startswith("~$")
     )
@@ -127,6 +144,8 @@ def hygiene_issues(path: Path, root: Path) -> list[str]:
         normalized = normalized.replace("\\\\", "\\")
     if AUTHORING_PATTERN.search(content):
         issues.append("authoring language in source text")
+    if AUDIENCE_INSTRUCTION_PATTERN.search(content):
+        issues.append("audience-specific instructions in source text")
     if PERSONAL_PATH_PATTERN.search(normalized):
         issues.append("personal absolute path")
     if CONTROL_PATTERN.search(content):
@@ -347,6 +366,17 @@ def figure_identity_errors(rows: list[dict[str, str]]) -> list[str]:
         errors.append("figure index must contain exactly the 19 manuscript-used source panels")
     if set(identifiers) & AUTHOR_GRAPHIC_IDS:
         errors.append("generated alternatives to author-created graphics must not be indexed")
+    current_numbers = {
+        "figs5_reasoning_graph": ("Figure 7", ""),
+        "figs6a_benchmark": ("Figure S5", "a"),
+        "figs6b_benchmark": ("Figure S5", "b"),
+        "figs6c_benchmark": ("Figure S5", "d"),
+        "figs6d_benchmark": ("Figure S5", "c"),
+    }
+    for row in rows:
+        expected = current_numbers.get(row["plot_id"])
+        if expected and (row.get("current_figure"), row.get("panel", "")) != expected:
+            errors.append(f"current figure number or panel order differs: {row['plot_id']}")
     return errors
 
 
@@ -783,11 +813,37 @@ def validate_release(root: Path, *, verify_manifest: bool = True) -> dict[str, A
         require(not problems, f"{len(problems)} source or file issues; see file_issues (paths and issue types only)")
         return {"files_checked": len(files), "longest_relative_path_length": len(longest)}
 
+    def normalized_stability_artwork() -> dict[str, int]:
+        from PIL import Image
+
+        validation = json.loads((root / "manuscript/validation/S4_readability_validation.json").read_text(encoding="utf-8"))
+        require(validation["grid_lines"] is False, "S4 grid lines must be disabled")
+        require(all(validation["artist_parity_checks"].values()), "S4 source-coordinate or grid checks failed")
+        require(validation["source_rows"] == {"distribution_values": 6075, "scenarios": 9, "records_per_scenario": 675, "sensitivity_rows": 9}, "S4 scientific cohort differs")
+        figures = {row["plot_id"]: row for row in csv_rows(root / "manuscript/figures/ALL_FIGURES.csv")}
+        records = validation["rendered_panels"]
+        require(len(records) == 2, "S4 must contain exactly two standalone panels")
+        for record in records:
+            require(record["stem"] in {"figs4a_normalized_stability", "figs4b_normalization_sensitivity"}, "unexpected S4 output identity")
+            require(record["minimum_visible_text_pt"] >= 11 and record["minimum_axis_label_pt"] >= 12, "S4 typography is too small")
+            for source in record["sources"]:
+                path = within_root(root, source["path"])
+                require(path.is_file() and sha256(path) == source["sha256"], "S4 renderer or scientific source changed after export")
+            for kind in ("png", "pdf", "svg"):
+                path = resolve_asset(root, figures[record["stem"]][kind])
+                require(sha256(path) == record["exports"][kind]["sha256"], "S4 panel export differs from its validated rendering")
+            svg = ElementTree.parse(resolve_asset(root, figures[record["stem"]]["svg"])).getroot()
+            require(not any(node.tag.rsplit("}", 1)[-1] == "image" for node in svg.iter()), "S4 SVG must retain vector graphics")
+            with Image.open(resolve_asset(root, figures[record["stem"]]["png"])) as image:
+                require(image.size == (2700, 2460) and min(image.info.get("dpi", (0, 0))) >= 599, "S4 physical-size or raster resolution differs")
+        return {"individual_panels": 2, "distribution_values": 6075, "ranking_coordinates": 18, "minimum_full_height_text_pt": 11}
+
     check("figure_assets", figure_assets)
     check("stability_data_dependencies", stability)
     check("canonical_pce_holdout_and_bootstrap", pce)
     check("frozen_predictor_inventory_and_lineage", predictors)
     check("figure5_rendered_scientific_values", figure5_embedded_values)
+    check("normalized_stability_panel_sources_and_exports", normalized_stability_artwork)
     check("repair_evidence_counts", adjudication)
     check("supplementary_attachments", attachments)
     check("current_shap_contract", shap)

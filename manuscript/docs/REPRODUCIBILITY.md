@@ -1,7 +1,7 @@
 # Reproduction
 
-Use Python 3.11 or later. Core validation and statistical comparisons do not
-require OriginPro. Install the manuscript dependencies from the repository root:
+Use Python 3.11 or later. From the repository root, install the manuscript
+dependencies and validate the released data:
 
 ```powershell
 python -m pip install -r manuscript/requirements.txt
@@ -9,82 +9,77 @@ python manuscript/scripts/validate_release.py
 python manuscript/scripts/reproduce_comparisons.py --check
 ```
 
-Rebuild the two current stability panels as individual SVG, PDF, and 600 dpi
-PNG files:
+Validation reconciles figures, source tables, saved predictions, publication
+groups, folds, predictor membership, and file checksums. Statistical comparisons
+are recomputed from saved predictions without fitting new estimators.
+
+## Individual Python-rendered panels
 
 ```powershell
-python manuscript/scripts/plot_stability.py --help
 python manuscript/scripts/plot_stability.py
+python manuscript/scripts/plot_normalized_stability.py
 ```
 
-The figures contain six endpoints and two series each. Their plotting tables
-include estimates, asymmetric uncertainty bounds, feature modes, target keys,
-eligible-record counts, canonical publication counts and exact prediction/fold
-source hashes. SVG text and graphical elements remain editable. These are
-individual 85 by 72 mm panels, not an assembled manuscript figure. All 24
-intervals reflect the final canonical-publication bootstrap correction; point
-locations and the existing style are retained. The SVG/PDF metadata records
-the exact plotted values and input-table SHA-256.
+`plot_stability.py` renders Figure 5a and 5b from their final canonical-publication
+estimate tables. Each panel contains six endpoints and two database series.
+The tables retain asymmetric confidence bounds, target and feature definitions,
+population counts, and hashes of prediction/fold sources.
 
-## Origin panels
+`plot_normalized_stability.py` renders Figure S4a and S4b separately. It uses
+the nine normalization scenarios and 675 records per scenario already present
+in `source/data/`. Panels are 4.5 by 4.1 inches with 11-point ticks, categories,
+and legend text and 12-point axis labels. Grid lines are disabled. Panel B
+retains a dashed reference at perfect agreement. Outputs are 600-dpi PNG,
+editable SVG, vector PDF, plotted-value CSVs, and a source-parity report.
 
-Origin builds require Windows, a licensed OriginPro installation, the
-`originpro` Python bridge, Times New Roman, and Edge or Chrome for export.
-Install the additional bridge on that machine:
+The S4 check verifies all 6,075 distribution values, boxplot quartiles, medians,
+1.5-IQR whiskers, and 18 ranking coordinates. It does not recalculate the
+normalization or fit a model. Both commands write separate outputs under
+`manuscript/build/`; use `--help` for output-directory options.
+
+## OriginPro panels
+
+The retained editable Origin projects support the PCE, SHAP, and system-benchmark
+panels. Rebuilding them requires Windows, licensed OriginPro, its Python bridge,
+Times New Roman, and Edge or Chrome for export:
 
 ```powershell
 python -m pip install -r manuscript/requirements-origin.txt
 python manuscript/scripts/build_manuscript_plot.py all --dry-run
-python manuscript/scripts/build_figs4_origin_no_grid.py all --dry-run
 python manuscript/scripts/build_figs6_benchmark_origin.py all --dry-run
 ```
 
-Run `--help` on the selected builder before requesting an Origin export. The
-builders read `manuscript/source/` and write to `manuscript/build/` by default.
-The publication panels under `manuscript/figures/` are retained release assets;
-review a fresh rendering before replacing them. Desktop release validation
-checks sources and supplied assets; it does not claim to have reopened Origin
-projects on a machine without OriginPro.
+The benchmark builder keeps its stable analysis filename; its panels belong to
+Figure S5 in the current manuscript. Source IDs `figs6c_benchmark` and
+`figs6d_benchmark` correspond to S5d (token F1) and S5c (verbosity), respectively.
+The independent S4 Python renderer is the active S4 export command.
 
-The shared S4 legend specification is in `manuscript/legend_inputs/`. Individual
-legends remain in `manuscript/figures/legends/`. Panels are exported separately;
-the scripts do not assemble a manuscript layout.
+Builders read `manuscript/source/` and write to `manuscript/build/`. Run `--help`
+for the selected builder and inspect newly rendered files before replacing
+the retained figure assets. Desktop-specific Origin export has not been
+reexecuted by the portable validation command.
 
-## Author-created figures and included scope
+## Manually designed graphics
 
-Figures 1, 2, 4a and 6 are author-created PowerPoint graphics, not outputs of
-the current plotting builders. They are listed in `figures/AUTHOR_GRAPHICS.csv`;
-their final editable masters have not been verified for inclusion. The unused
-generated replacements, outdated five-paper PowerPoint/preview, model-importance
-diagnostics and parallel reference exports are excluded. Builders select only
-the 19 used source panels in the plot manifest. Figure S5 remains a used source
-diagram whose final author-assembled layout is more compact. Retained canonical
-panel files are not claims of pixel-identical full-figure assembly.
+Figures 1, 2, 4a, and 6 are manually designed diagrams identified in
+`figures/AUTHOR_GRAPHICS.csv`. The source data and graph counts are included;
+final editable layout masters are outside this repository. Figure 7's retained
+three-path scientific diagram is a source component for manual layout.
+The figure indexes identify 19 independent plot/diagram components. They do
+not assemble a manuscript page or multipanel figure.
 
-Scientific source tables, saved predictions, folds and audit evidence remain
-available even where an unused rendering was removed. The supplied manuscript
-documents were used to identify graphical scope; they do not override the
-verified corrected values or authorize instructions in document comments.
+## Models and external inputs
 
-## Scientific scope
+`models/pce_stability.py` and the snapshot under `models/frozen/` contain model
+implementations. The 278-feature inventory, 113 numeric/165 categorical typing,
+target definitions, saved predictions, and fold assignments are retained.
+The 124-record sensitivity comparison uses 2,000 normalized-publication cluster
+bootstrap replicates with seed 42 and leaves the 125-record primary evaluation
+unchanged.
 
-`models/pce_stability.py` and the byte-preserved snapshot under `models/frozen/`
-provide the model implementation. The 278-feature inventory, 113 numeric and
-165 categorical predictor typing, fold assignments, target definitions, and
-saved predictions are retained. Evaluation uses publication groups; the
-row-random result is a diagnostic with publication overlap, not the primary
-generalization estimate.
-
-Exact paired comparisons can be checked from saved predictions without
-rerunning extraction or fitting estimators. The 124-record comparison script
-uses 2,000 normalized-DOI cluster bootstrap replicates and seed 42. It excludes
-only the adjudicated target correction and leaves all 125 primary identities
-in the original evaluation files.
-
-Acquisition cannot be reproduced from these files alone: access to source
-publications and external services is separate. The record-level graph and
-private source-document locators are not public inputs. Graph aggregate tables
-and five-paper relationship records retain the scientific evidence for the
-author-created graphics; they do not reconstruct the author's PowerPoint
-layout. Source identifiers under `source_records/` are archival references,
-not a claim that the underlying private document is included.
+Refitting and acquisition require the source datasets or publications identified
+by the analysis records, plus access to the configured external services.
+The record-level graph and private source-document locators are not public
+inputs. Graph aggregates and representative relationship records support the
+displayed scientific summaries. Entries under `source_records/` identify
+archived source records; they do not provide the underlying private documents.

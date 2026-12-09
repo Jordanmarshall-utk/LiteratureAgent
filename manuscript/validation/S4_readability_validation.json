@@ -1,0 +1,196 @@
+{
+  "source": [
+    "manuscript/source/data/figs4a_normalized_stability/plot_data.csv",
+    "manuscript/source/data/figs4b_normalization_sensitivity/plot_data.csv"
+  ],
+  "source_sha256": {
+    "manuscript/source/data/figs4a_normalized_stability/plot_data.csv": "1b9fe5fc2a92a56d08d752ce65cbcd6b28d9edd98f983b3f56d01906b9010e41",
+    "manuscript/source/data/figs4b_normalization_sensitivity/plot_data.csv": "595fb53174ec2e41235d9816096ad9e5c605d849ad264f7d38d05fd7eb7f6b02"
+  },
+  "source_unmodified": true,
+  "source_rows": {
+    "distribution_values": 6075,
+    "scenarios": 9,
+    "records_per_scenario": 675,
+    "sensitivity_rows": 9
+  },
+  "scientific_values_reused_without_reanalysis": true,
+  "scenario_order": [
+    "Ea 0.30 eV",
+    "Ea 0.45 eV",
+    "Baseline",
+    "Ea 0.75 eV",
+    "Ea 0.90 eV",
+    "RH exponent 0.5",
+    "RH exponent 2.0",
+    "Light exponent 0.5",
+    "Light exponent 1.0"
+  ],
+  "artist_parity_checks": {
+    "boxplot_medians_quartiles_whiskers_match_archived_values": true,
+    "FigureS4A_grid_lines_absent": true,
+    "all_18_rank_agreement_coordinates_match_archived_values": true,
+    "FigureS4B_grid_lines_absent": true
+  },
+  "plotted_csv_round_trip_exact": true,
+  "typography": {
+    "scenario_and_tick_pt": 11.0,
+    "axis_label_pt": 12.0,
+    "legend_pt": 11.0,
+    "mathematical_subscripts": "Matplotlib scales subscripts to 70% of their base font (minimum 7.7 pt); full-height text is at least 11 pt.",
+    "standalone_panels_have_embedded_letters_or_titles": false
+  },
+  "grid_lines": false,
+  "output_policy": "Individual panels only; user assembles the multipanel figure.",
+  "insertion_guidance": {
+    "individual_panel_width_in": 4.5,
+    "panel_height_in": 4.1,
+    "larger_insertion_allowed": true
+  },
+  "rendered_panels": [
+    {
+      "panel_id": "FigureS4A",
+      "stem": "figs4a_normalized_stability",
+      "title": "Condition-normalized target distributions",
+      "width_mm": 114.3,
+      "height_mm": 104.14,
+      "figure": "FigureS4",
+      "panel_label": "",
+      "role": "supplementary",
+      "renderer": "render_s4_readable.py",
+      "min_text_pt": 11.0,
+      "min_tick_pt": 11.0,
+      "min_axis_label_pt": 12.0,
+      "dpi": 600,
+      "minimum_visible_text_pt": 11.0,
+      "minimum_tick_text_pt": 11.0,
+      "minimum_axis_label_pt": 12.0,
+      "visible_text_count": 17,
+      "pixel_width": 2700,
+      "pixel_height": 2460,
+      "png_dpi_metadata": [
+        600.0,
+        600.0
+      ],
+      "exports": {
+        "png": {
+          "path": "figs4a_normalized_stability.png",
+          "bytes": 224687,
+          "sha256": "48db229755b0220a4477b316b5bbae851dcbebeb1786d593bd11593a7f7b7406"
+        },
+        "svg": {
+          "path": "figs4a_normalized_stability.svg",
+          "bytes": 29646,
+          "sha256": "fff750eb2909b7cc31b6ed659de5827e4dfb8c093656d1f9d6053f2188147de0"
+        },
+        "pdf": {
+          "path": "figs4a_normalized_stability.pdf",
+          "bytes": 42607,
+          "sha256": "ea370dbb4050ee130827f42c539c21a04678f22ee897e8a2e53d27772b904242"
+        }
+      },
+      "sources": [
+        {
+          "path": "manuscript/source/data/figs4a_normalized_stability/plot_data.csv",
+          "sha256": "1b9fe5fc2a92a56d08d752ce65cbcd6b28d9edd98f983b3f56d01906b9010e41"
+        },
+        {
+          "path": "manuscript/source/data/figs4b_normalization_sensitivity/plot_data.csv",
+          "sha256": "595fb53174ec2e41235d9816096ad9e5c605d849ad264f7d38d05fd7eb7f6b02"
+        },
+        {
+          "path": "manuscript/scripts/plot_normalized_stability.py",
+          "sha256": "ea2a620092f05e2ceb3e7a161570a9a360eeaa21084d1ebcc1d816a8111745de"
+        },
+        {
+          "path": "scripts/manuscript_plot_style.py",
+          "sha256": "1316b673c7bf870267d68e61ff28ca89e3b2663476817e0b859c6b21c1a24c7d"
+        }
+      ],
+      "physical_size_preserved": true,
+      "tight_bbox_crop_used": false
+    },
+    {
+      "panel_id": "FigureS4B",
+      "stem": "figs4b_normalization_sensitivity",
+      "title": "Normalization ranking robustness",
+      "width_mm": 114.3,
+      "height_mm": 104.14,
+      "figure": "FigureS4",
+      "panel_label": "",
+      "role": "supplementary",
+      "renderer": "render_s4_readable.py",
+      "min_text_pt": 11.0,
+      "min_tick_pt": 11.0,
+      "min_axis_label_pt": 12.0,
+      "dpi": 600,
+      "minimum_visible_text_pt": 11.0,
+      "minimum_tick_text_pt": 11.0,
+      "minimum_axis_label_pt": 12.0,
+      "visible_text_count": 16,
+      "pixel_width": 2700,
+      "pixel_height": 2460,
+      "png_dpi_metadata": [
+        600.0,
+        600.0
+      ],
+      "exports": {
+        "png": {
+          "path": "figs4b_normalization_sensitivity.png",
+          "bytes": 271256,
+          "sha256": "a2836d5789d0ff262ec665f07076cd3b51881f0d8db45a0279e53e21e61191a9"
+        },
+        "svg": {
+          "path": "figs4b_normalization_sensitivity.svg",
+          "bytes": 19216,
+          "sha256": "4248c1039afbd82505ea645b1d6660f428fe9bdb86504f84f8e7584be8ba62ba"
+        },
+        "pdf": {
+          "path": "figs4b_normalization_sensitivity.pdf",
+          "bytes": 46280,
+          "sha256": "2d24190e12b5f05e31cf8def51104cbdd0fb6a1621da13dd93d78c003c699647"
+        }
+      },
+      "sources": [
+        {
+          "path": "manuscript/source/data/figs4a_normalized_stability/plot_data.csv",
+          "sha256": "1b9fe5fc2a92a56d08d752ce65cbcd6b28d9edd98f983b3f56d01906b9010e41"
+        },
+        {
+          "path": "manuscript/source/data/figs4b_normalization_sensitivity/plot_data.csv",
+          "sha256": "595fb53174ec2e41235d9816096ad9e5c605d849ad264f7d38d05fd7eb7f6b02"
+        },
+        {
+          "path": "manuscript/scripts/plot_normalized_stability.py",
+          "sha256": "ea2a620092f05e2ceb3e7a161570a9a360eeaa21084d1ebcc1d816a8111745de"
+        },
+        {
+          "path": "scripts/manuscript_plot_style.py",
+          "sha256": "1316b673c7bf870267d68e61ff28ca89e3b2663476817e0b859c6b21c1a24c7d"
+        }
+      ],
+      "physical_size_preserved": true,
+      "tight_bbox_crop_used": false
+    }
+  ],
+  "pdf_checks": [
+    {
+      "file": "figs4a_normalized_stability.pdf",
+      "pages": 1,
+      "vector_only_no_images": true,
+      "width_in": 4.5,
+      "height_in": 4.100000169542101,
+      "minimum_pdf_span_size_pt": 7.699999809265137,
+      "extractable_text": true
+    },
+    {
+      "file": "figs4b_normalization_sensitivity.pdf",
+      "pages": 1,
+      "vector_only_no_images": true,
+      "width_in": 4.5,
+      "height_in": 4.100000169542101,
+      "minimum_pdf_span_size_pt": 7.699999809265137,
+      "extractable_text": true
+    }
+  ]
+}

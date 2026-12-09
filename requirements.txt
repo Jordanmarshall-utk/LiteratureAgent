@@ -10,9 +10,11 @@ pdfplumber
 Pillow
 pytesseract
 json-repair
+jsonschema>=4.18
 google-api-python-client
 google-auth-oauthlib
 scikit-learn
+scipy
 matplotlib
 xgboost
 networkx
